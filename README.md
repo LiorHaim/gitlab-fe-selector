@@ -45,7 +45,7 @@ A frontend dynamic plugin for Red Hat Developer Hub (RHDH) 1.8+ that provides a 
 - **Node.js** 18 or higher
 - **npm** 9 or higher
 - **Podman** or **Docker** (for OCI image packaging)
-- A running **RHDH 1.8+** instance with GitLab OAuth configured
+- A running **RHDH 1.10 or 2.1** instance with GitLab OAuth configured
 
 ## Getting Started
 
@@ -193,16 +193,33 @@ npx jest --watch
 
 ## Installation & Deployment
 
-### Option A: OCI Image (Recommended for RHDH 1.9+)
+### Option A: OCI Image (Recommended)
 
 A pre-built OCI image is available on quay.io:
 
 ```
 quay.io/rh_ee_lhaim/plugin-gitlab-fe-selector:1.5.0
-quay.io/rh_ee_lhaim/plugin-gitlab-fe-selector:latest
 ```
 
-Configure in `dynamic-plugins.yaml`:
+The same image serves both RHDH versions from **1.6.0**: RHDH 1.10 loads the
+legacy plugin, and RHDH 2.1 loads the new-frontend-system entry point
+(`./alpha`). 1.5.0 and earlier work on RHDH 1.10 only.
+
+#### RHDH 2.1
+
+No `pluginConfig` is needed. The field registers itself with the scaffolder:
+
+```yaml
+plugins:
+  - package: oci://quay.io/rh_ee_lhaim/plugin-gitlab-fe-selector:<version>!liorhaim-gitlab-fe-selector-dynamic
+    disabled: false
+```
+
+Templates keep using `ui:field: GitLabGroupPicker`; nothing changes on the
+template side. Upgrading from RHDH 1.10? Delete the `pluginConfig` block
+shown below — RHDH 2.1 ignores it.
+
+#### RHDH 1.10
 
 ```yaml
 plugins:
@@ -216,7 +233,19 @@ plugins:
               - importName: GitLabGroupPickerFieldExtension
 ```
 
+> **Upgrading from 1.4.0 or earlier?** 1.5.0 renamed the package, which
+> changed two identifiers your config depends on: the plugin path after `!`
+> (`gitlab-fe-selector` → `liorhaim-gitlab-fe-selector-dynamic`) and the key
+> under `dynamicPlugins.frontend` (`gitlab-fe-selector` →
+> `liorhaim.gitlab-fe-selector-dynamic`). Change both, or the picker silently
+> disappears from your templates.
+
 #### Building Your Own OCI Image
+
+The RHDH CLI is pinned to **1.10.8** in `package.json` and below — do not use
+`@latest`. CLI 2.1+ no longer emits the Scalprum bundle RHDH 1.10 needs, so an
+image exported with it loads on RHDH 2.1 only, with no warning. 1.10.8's export
+contains both bundles, so one image serves both RHDH versions.
 
 ```bash
 # Build and export
@@ -224,7 +253,7 @@ npm run build
 npm run export-dynamic
 
 # Package as OCI image (requires podman or docker)
-npx @red-hat-developer-hub/cli@latest plugin package \
+npx @red-hat-developer-hub/cli@1.10.8 plugin package \
   --tag quay.io/YOUR_ORG/plugin-gitlab-fe-selector:1.5.0
 
 # Push to registry

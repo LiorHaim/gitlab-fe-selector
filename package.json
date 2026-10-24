@@ -1,13 +1,28 @@
 {
   "name": "@liorhaim/gitlab-fe-selector-dynamic",
   "version": "1.5.0",
-  "description": "A RHDH 1.8 Frontend Plugin for selecting GitLab groups and repositories with owner access.",
+  "description": "A Red Hat Developer Hub frontend plugin (RHDH 1.10 and 2.1) for selecting GitLab groups and repositories with owner access.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./alpha": "./src/alpha.ts",
+    "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "alpha": [
+        "src/alpha.ts"
+      ],
+      "package.json": [
+        "package.json"
+      ]
+    }
+  },
   "sideEffects": false,
   "scripts": {
     "build": "tsc --build",
-    "export-dynamic": "npx @red-hat-developer-hub/cli@latest plugin export",
+    "export-dynamic": "npx --yes @red-hat-developer-hub/cli@1.10.8 plugin export",
     "package": "npm run build && npm run export-dynamic && npm pack ./dist-dynamic --pack-destination .",
     "clean": "rm -rf dist dist-dynamic dist-pkg",
     "typecheck": "tsc --noEmit",
@@ -39,16 +54,23 @@
   },
   "peerDependencies": {
     "@backstage/core-plugin-api": "^1.9.0",
-    "@backstage/plugin-scaffolder-react": "^1.10.0",
+    "@backstage/frontend-plugin-api": "^0.18.0",
+    "@backstage/plugin-scaffolder-react": "^1.10.0 || ^2.0.0",
     "@material-ui/core": "^4.12.4",
     "@material-ui/lab": "^4.0.0-alpha.61",
     "react": "^17.0.0 || ^18.0.0",
     "react-dom": "^17.0.0 || ^18.0.0",
     "react-router-dom": "^6.3.0"
   },
+  "peerDependenciesMeta": {
+    "@backstage/frontend-plugin-api": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@backstage/core-plugin-api": "^1.9.0",
-    "@backstage/plugin-scaffolder-react": "^1.10.0",
+    "@backstage/frontend-plugin-api": "0.18.1",
+    "@backstage/plugin-scaffolder-react": "2.0.3",
     "@material-ui/core": "^4.12.4",
     "@material-ui/lab": "^4.0.0-alpha.61",
     "@red-hat-developer-hub/cli": "*",

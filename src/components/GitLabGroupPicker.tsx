@@ -23,20 +23,28 @@ import {
   isValidSecretsKey,
 } from '../utils/gitlab';
 
+/**
+ * The template's `ui:options` for this field.
+ *
+ * A type alias rather than an interface: the scaffolder constrains ui:options
+ * to an index-signature type, which aliases satisfy and interfaces do not.
+ */
+export type GitLabGroupPickerUiOptions = {
+  allowedHosts?: string[];
+  requestUserCredentials?: {
+    secretsKey: string;
+    additionalScopes?: {
+      gitlab?: string[];
+    };
+  };
+};
+
 interface GitLabGroupPickerProps {
   onChange: (value: string) => void;
   rawErrors?: string[];
   formData?: string;
   uiSchema?: {
-    'ui:options'?: {
-      allowedHosts?: string[];
-      requestUserCredentials?: {
-        secretsKey: string;
-        additionalScopes?: {
-          gitlab?: string[];
-        };
-      };
-    };
+    'ui:options'?: GitLabGroupPickerUiOptions;
   };
 }
 
